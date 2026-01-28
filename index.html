@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M2 Voice Foundation</title>
+    <style>
+        body {
+            background: #0a0a0a;
+            color: #00d4ff;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .mic-container {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        #mic-btn {
+            background: #1a1a1a;
+            border: 2px solid #00d4ff;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        #mic-btn.listening {
+            background: #00d4ff;
+            box-shadow: 0 0 30px #00d4ff;
+            animation: pulse 1.5s infinite;
+        }
+
+        #mic-btn svg {
+            fill: #00d4ff;
+            width: 40px;
+            transition: all 0.3s ease;
+        }
+
+        #mic-btn.listening svg {
+            fill: #000;
+        }
+
+        #output-box {
+            width: 80%;
+            max-width: 600px;
+            min-height: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .status {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: #555;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mic-container">
+        <button id="mic-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+        </button>
+    </div>
+
+    <div id="output-box">Your speech will appear here...</div>
+    <div class="status" id="status">CLICK THE MIC TO START</div>
+
+    <script>
+        const micBtn = document.getElementById('mic-btn');
+        const output = document.getElementById('output-box');
+        const status = document.getElementById('status');
+
+        // Check if browser supports Speech Recognition
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            output.innerText = "Browser Error: Speech Recognition not supported. Please use Chrome.";
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            let isListening = false;
+
+            micBtn.onclick = () => {
+                if (!isListening) {
+                    recognition.start();
+                } else {
+                    recognition.stop();
+                }
+            };
+
+            recognition.onstart = () => {
+                isListening = true;
+                micBtn.classList.add('listening');
+                status.innerText = "LISTENING...";
+                output.innerText = "Speak now...";
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = "";
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                output.innerText = transcript;
+            };
+
+            recognition.onerror = (event) => {
+                status.innerText = "ERROR: " + event.error;
+                stopListening();
+            };
+
+            recognition.onend = () => {
+                stopListening();
+            };
+
+            function stopListening() {
+                isListening = false;
+                micBtn.classList.remove('listening');
+                status.innerText = "CLICK THE MIC TO START";
+            }
+        }
+    </script>
+</body>
+</html>
